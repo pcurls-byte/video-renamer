@@ -1,0 +1,4 @@
+SpeechRecognition==3.10.0
+pynput==1.7.6
+PyObjC==10.1; sys_platform == 'darwin'
+pyaudio==0.2.14
