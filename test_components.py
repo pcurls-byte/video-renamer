@@ -86,15 +86,20 @@ def test_video_controller():
     print("Testing Video Controller")
     print("="*60)
 
-    if len(sys.argv) < 2:
-        print("❌ Please provide a test video file or folder as argument")
-        return
-
     from video_controller import VideoController
     from pathlib import Path
 
     try:
         controller = VideoController()
+
+        # Test permissions first
+        if not controller.test_permissions():
+            return
+
+        if len(sys.argv) < 2:
+            print("\n✓ QuickTime permissions OK!")
+            print("   To test video opening, run: python3 test_components.py /path/to/video/folder")
+            return
 
         # Find a test video
         test_path = Path(sys.argv[1])
@@ -136,10 +141,12 @@ def main():
     # Always test name parser (no dependencies)
     test_name_parser()
 
+    # Always test QuickTime permissions (critical for the app)
+    test_video_controller()
+
     # Test file manager if folder provided
     if len(sys.argv) > 1:
         test_file_manager()
-        # test_video_controller()
 
     # Ask if user wants to test voice
     print("\n" + "="*60)

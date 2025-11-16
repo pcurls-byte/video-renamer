@@ -66,8 +66,8 @@ class HotkeyManager:
             if 'skip' in self.callbacks:
                 self.callbacks['skip']()
 
-        # Check for Cmd+Shift+Q (Quit)
-        elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.KeyCode.from_char('q')]):
+        # Check for Cmd+Shift+Esc (Quit)
+        elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.Key.esc]):
             if 'quit' in self.callbacks:
                 self.callbacks['quit']()
 
@@ -91,7 +91,7 @@ class HotkeyManager:
         print("  Cmd+Shift+L - Listen for voice input")
         print("  Cmd+Shift+C - Confirm rename and move to next")
         print("  Cmd+Shift+S - Skip current file")
-        print("  Cmd+Shift+Q - Quit application\n")
+        print("  Cmd+Shift+Esc - Quit application\n")
 
         # Start the keyboard listener in a separate thread
         self.listener = keyboard.Listener(
@@ -134,7 +134,7 @@ class SimpleHotkeyManager:
             '<cmd>+<shift>+l': lambda: self.callbacks.get('listen', lambda: None)(),
             '<cmd>+<shift>+c': lambda: self.callbacks.get('confirm', lambda: None)(),
             '<cmd>+<shift>+s': lambda: self.callbacks.get('skip', lambda: None)(),
-            '<cmd>+<shift>+q': lambda: self.callbacks.get('quit', lambda: None)(),
+            '<cmd>+<shift>+<esc>': lambda: self.callbacks.get('quit', lambda: None)(),
         }
 
         print("\n🎹 Hotkey manager started!")
@@ -143,7 +143,7 @@ class SimpleHotkeyManager:
         print("  Cmd+Shift+L - Listen for voice input")
         print("  Cmd+Shift+C - Confirm rename and move to next")
         print("  Cmd+Shift+S - Skip current file")
-        print("  Cmd+Shift+Q - Quit application\n")
+        print("  Cmd+Shift+Esc - Quit application\n")
 
         self.listener = GlobalHotKeys(hotkey_map)
         self.listener.start()

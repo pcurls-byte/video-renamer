@@ -23,6 +23,7 @@ class VideoController:
         self.current_video_path = str(video_path)
 
         # AppleScript to open video in QuickTime
+        # Note: POSIX file requires absolute path and handles spaces correctly
         script = f'''
         tell application "QuickTime Player"
             activate
@@ -31,12 +32,19 @@ class VideoController:
         '''
 
         try:
-            subprocess.run(['osascript', '-e', script], check=True, capture_output=True)
+            result = subprocess.run(['osascript', '-e', script], check=True, capture_output=True, text=True)
             self.is_playing = True
             print(f"Opened video: {video_path.name}")
             return True
         except subprocess.CalledProcessError as e:
-            print(f"Error opening video: {e}")
+            print(f"❌ Error opening video: {video_path.name}")
+            print(f"   AppleScript error: {e.stderr.decode() if e.stderr else 'Unknown error'}")
+            print(f"   Video path: {self.current_video_path}")
+            print("\n💡 Troubleshooting:")
+            print("   1. Make sure QuickTime Player is installed")
+            print("   2. Grant Terminal 'Automation' permission:")
+            print("      System Preferences → Security & Privacy → Privacy → Automation")
+            print("      Enable: Terminal → QuickTime Player")
             return False
 
     def play(self):
@@ -128,3 +136,27 @@ class VideoController:
         except Exception as e:
             print(f"Error getting duration: {e}")
             return None
+
+    def test_permissions(self):
+        """Test if we can control QuickTime Player"""
+        print("\n🧪 Testing QuickTime Player permissions...")
+
+        script = '''
+        tell application "QuickTime Player"
+            return version
+        end tell
+        '''
+
+        try:
+            result = subprocess.run(['osascript', '-e', script], check=True, capture_output=True, text=True)
+            version = result.stdout.strip()
+            print(f"✅ QuickTime Player is accessible (version: {version})")
+            print("✅ Automation permissions are granted")
+            return True
+        except subprocess.CalledProcessError as e:
+            print(f"❌ Cannot access QuickTime Player")
+            print(f"   Error: {e.stderr.decode() if e.stderr else 'Unknown error'}")
+            print("\n💡 Fix:")
+            print("   Go to: System Preferences → Security & Privacy → Privacy → Automation")
+            print("   Find 'Terminal' (or 'Python') and enable 'QuickTime Player'")
+            return False

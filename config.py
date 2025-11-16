@@ -10,7 +10,7 @@ HOTKEYS = {
     'listen': '<cmd>+<shift>+l',      # Pause and start listening
     'confirm': '<cmd>+<shift>+c',     # Confirm rename and move to next
     'skip': '<cmd>+<shift>+s',        # Skip current file without renaming
-    'quit': '<cmd>+<shift>+q'         # Quit the application
+    'quit': '<cmd>+<shift>+<esc>'    # Quit the application (Changed from Q to avoid macOS logout!)
 }
 
 # Supported video file extensions
