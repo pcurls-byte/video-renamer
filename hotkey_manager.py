@@ -4,6 +4,7 @@ Manages global hotkeys for the application using pynput
 """
 from pynput import keyboard
 import threading
+import time
 
 
 class HotkeyManager:
@@ -46,30 +47,30 @@ class HotkeyManager:
 
     def _check_hotkeys(self):
         """Check if current key combination matches any registered hotkeys"""
-        # Check for Cmd+Shift+R (Start)
-        if self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.KeyCode.from_char('r')]):
+        # Check for Cmd+Shift+R (Start) - check both cases
+        if self._is_hotkey_pressed_with_char([keyboard.Key.cmd, keyboard.Key.shift], 'r'):
             if 'start' in self.callbacks:
-                self.callbacks['start']()
+                threading.Thread(target=self.callbacks['start'], daemon=True).start()
 
         # Check for Cmd+Shift+L (Listen)
-        elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.KeyCode.from_char('l')]):
+        elif self._is_hotkey_pressed_with_char([keyboard.Key.cmd, keyboard.Key.shift], 'l'):
             if 'listen' in self.callbacks:
-                self.callbacks['listen']()
+                threading.Thread(target=self.callbacks['listen'], daemon=True).start()
 
         # Check for Cmd+Shift+C (Confirm)
-        elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.KeyCode.from_char('c')]):
+        elif self._is_hotkey_pressed_with_char([keyboard.Key.cmd, keyboard.Key.shift], 'c'):
             if 'confirm' in self.callbacks:
-                self.callbacks['confirm']()
+                threading.Thread(target=self.callbacks['confirm'], daemon=True).start()
 
         # Check for Cmd+Shift+S (Skip)
-        elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.KeyCode.from_char('s')]):
+        elif self._is_hotkey_pressed_with_char([keyboard.Key.cmd, keyboard.Key.shift], 's'):
             if 'skip' in self.callbacks:
-                self.callbacks['skip']()
+                threading.Thread(target=self.callbacks['skip'], daemon=True).start()
 
         # Check for Cmd+Shift+Esc (Quit)
         elif self._is_hotkey_pressed([keyboard.Key.cmd, keyboard.Key.shift, keyboard.Key.esc]):
             if 'quit' in self.callbacks:
-                self.callbacks['quit']()
+                threading.Thread(target=self.callbacks['quit'], daemon=True).start()
 
     def _is_hotkey_pressed(self, keys):
         """Check if all keys in the hotkey are currently pressed"""
@@ -77,6 +78,19 @@ class HotkeyManager:
             if key not in self.current_keys:
                 return False
         return True
+
+    def _is_hotkey_pressed_with_char(self, modifier_keys, char):
+        """Check if modifier keys and a character key are pressed (case-insensitive)"""
+        # Check modifier keys
+        for key in modifier_keys:
+            if key not in self.current_keys:
+                return False
+
+        # Check for the character key (both upper and lower case)
+        lower_key = keyboard.KeyCode.from_char(char.lower())
+        upper_key = keyboard.KeyCode.from_char(char.upper())
+
+        return lower_key in self.current_keys or upper_key in self.current_keys
 
     def start(self):
         """Start listening for hotkeys"""
@@ -124,17 +138,23 @@ class SimpleHotkeyManager:
         """Register a callback for a hotkey"""
         self.callbacks[hotkey_name] = callback
 
+    def _run_callback(self, name):
+        """Run a callback in a separate thread"""
+        callback = self.callbacks.get(name)
+        if callback:
+            threading.Thread(target=callback, daemon=True).start()
+
     def start(self):
         """Start listening for hotkeys"""
         from pynput.keyboard import GlobalHotKeys
 
-        # Map hotkey combinations to callback functions
+        # Map hotkey combinations to callback functions (run in threads to prevent blocking)
         hotkey_map = {
-            '<cmd>+<shift>+r': lambda: self.callbacks.get('start', lambda: None)(),
-            '<cmd>+<shift>+l': lambda: self.callbacks.get('listen', lambda: None)(),
-            '<cmd>+<shift>+c': lambda: self.callbacks.get('confirm', lambda: None)(),
-            '<cmd>+<shift>+s': lambda: self.callbacks.get('skip', lambda: None)(),
-            '<cmd>+<shift>+<esc>': lambda: self.callbacks.get('quit', lambda: None)(),
+            '<cmd>+<shift>+r': lambda: self._run_callback('start'),
+            '<cmd>+<shift>+l': lambda: self._run_callback('listen'),
+            '<cmd>+<shift>+c': lambda: self._run_callback('confirm'),
+            '<cmd>+<shift>+s': lambda: self._run_callback('skip'),
+            '<cmd>+<shift>+<esc>': lambda: self._run_callback('quit'),
         }
 
         print("\n🎹 Hotkey manager started!")

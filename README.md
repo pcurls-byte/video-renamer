@@ -81,7 +81,7 @@ A macOS application that streamlines your video editing workflow by allowing you
    - **Cmd+Shift+L**: Pause and listen for your voice
    - **Cmd+Shift+C**: Confirm rename and move to next
    - **Cmd+Shift+S**: Skip current file (no rename)
-   - **Cmd+Shift+Q**: Quit the application
+   - **Cmd+Shift+Esc**: Quit the application
 
 ### Voice Input Format
 

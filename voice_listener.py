@@ -13,10 +13,12 @@ class VoiceListener:
         self.microphone = sr.Microphone()
 
         # Adjust for ambient noise on initialization
-        print("Calibrating microphone for ambient noise...")
+        print("Calibrating microphone for ambient noise (1 second)...")
+        print("Please wait...", end=" ", flush=True)
         with self.microphone as source:
             self.recognizer.adjust_for_ambient_noise(source, duration=1)
-        print("Microphone ready!")
+        print("Done!")
+        print("✅ Microphone ready!")
 
     def listen(self):
         """

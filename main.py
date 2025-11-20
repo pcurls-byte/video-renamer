@@ -103,13 +103,13 @@ class VideoRenamerApp:
             return
 
         try:
+            # Close the current video first to release file handle
+            self.video_controller.close_video()
+            time.sleep(0.5)  # Wait for QuickTime to release the file handle
+
             # Rename the current file
             new_path = self.file_manager.rename_current_file(self.current_filename)
             print(f"✓ Successfully renamed to: {new_path.name}")
-
-            # Close the current video
-            self.video_controller.close_video()
-            time.sleep(0.3)
 
             # Move to next file
             next_file = self.file_manager.get_next_file()
@@ -207,8 +207,8 @@ class VideoRenamerApp:
         # Clean up
         try:
             self.video_controller.close_video()
-        except:
-            pass
+        except Exception:
+            pass  # Ignore errors during cleanup
 
         self.hotkey_manager.stop()
 

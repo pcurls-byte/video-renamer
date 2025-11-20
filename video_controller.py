@@ -38,7 +38,7 @@ class VideoController:
             return True
         except subprocess.CalledProcessError as e:
             print(f"❌ Error opening video: {video_path.name}")
-            print(f"   AppleScript error: {e.stderr.decode() if e.stderr else 'Unknown error'}")
+            print(f"   AppleScript error: {e.stderr if e.stderr else 'Unknown error'}")
             print(f"   Video path: {self.current_video_path}")
             print("\n💡 Troubleshooting:")
             print("   1. Make sure QuickTime Player is installed")
@@ -89,7 +89,7 @@ class VideoController:
         """Close the current video without saving"""
         script = '''
         tell application "QuickTime Player"
-            close front document
+            close front document saving no
         end tell
         '''
 
@@ -155,7 +155,7 @@ class VideoController:
             return True
         except subprocess.CalledProcessError as e:
             print(f"❌ Cannot access QuickTime Player")
-            print(f"   Error: {e.stderr.decode() if e.stderr else 'Unknown error'}")
+            print(f"   Error: {e.stderr if e.stderr else 'Unknown error'}")
             print("\n💡 Fix:")
             print("   Go to: System Preferences → Security & Privacy → Privacy → Automation")
             print("   Find 'Terminal' (or 'Python') and enable 'QuickTime Player'")
